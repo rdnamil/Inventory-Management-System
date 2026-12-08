@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Session;
 
 class ItemController extends Controller
@@ -73,7 +74,7 @@ class ItemController extends Controller
      */
     public function edit(Item $item)
     {
-        //
+        return view('items.edit')->with('item', $item);
     }
 
     /**
@@ -81,7 +82,24 @@ class ItemController extends Controller
      */
     public function update(Request $request, Item $item)
     {
-        //
+        $validated = $request->validate([
+            'category_id' => ['required', 'exists:categories,id'],
+            'title' => ['required', 'max:50'],
+            'description' => ['required'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'quantity' => ['required', 'integer', 'min:0'],
+            'sku' => ['required', 'max:12',
+                Rule::unique('items', 'sku')->ignore($item->id)],
+            'picture' => ['nullable'],
+        ]);
+
+        // $picture_path = $request->file('picture')->store('images', 'public');
+
+        $item->update($validated);
+
+        return redirect()
+            ->route('items.index')
+            ->with('success', 'The product has been updated');
     }
 
     /**
