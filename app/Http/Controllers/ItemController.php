@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Session;
 
 class ItemController extends Controller
 {
@@ -20,7 +21,7 @@ class ItemController extends Controller
      */
     public function create()
     {
-        //
+        return view('items.create');
     }
 
     /**
@@ -28,7 +29,31 @@ class ItemController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'category_id' => ['required', 'integer', 'min:1'],
+            'title' => ['required', 'max:50'],
+            'description' => ['required'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'quantity' => ['required', 'integer', 'min:0'],
+            'sku' => ['required', 'max:12', 'unique:items,sku'],
+            'picture' => ['required'],
+        ]);
+
+        $item = new \App\Models\Item;
+        $item->category_id = $request->category_id;
+        $item->title = $request->title;
+        $item->description = $request->description;
+        $item->price = $request->price;
+        $item->quantity = $request->quantity;
+        $item->sku = $request->sku;
+        $item->picture = $request->picture;
+        $item->save();
+
+        Session::flash('success', 'A new item has been created');
+
+        return redirect()
+            ->route('items.create')
+            ->with('success', 'A new item has been created');
     }
 
     /**

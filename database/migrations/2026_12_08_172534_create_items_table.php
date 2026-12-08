@@ -13,18 +13,18 @@ return new class extends Migration
     {
         Schema::create('items', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('catagory_id')->unsigned();
+            $table->bigInteger('category_id')->unsigned();
             $table->string('title', 'max:50');
             $table->text('description');
-            $table->double('price');
-            $table->integer('quantity')->default(0);
+            $table->double('price')->unsigned();
+            $table->integer('quantity')->unsigned();
             $table->string('sku', 'max:12');
             $table->string('picture');
             $table->timestamps();
             $table->softDeletes();
-            $table->unique(['title, sku']);
-            $table->foreign('catagory_id')->references('id')
-                ->on('catagories')->onUpdate('cascade');
+            $table->unique(['sku']);
+            $table->foreign('category_id')->references('id')
+                ->on('categories')->onUpdate('cascade');
         });
     }
 
