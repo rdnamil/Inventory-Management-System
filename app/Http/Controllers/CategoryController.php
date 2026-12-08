@@ -79,8 +79,8 @@ class CategoryController extends Controller
         $category->update($validated);
 
         return redirect()
-        ->route('categories.index')
-        ->with('success', 'The category has been updated');
+            ->route('categories.index')
+            ->with('success', 'The category has been updated');
     }
 
     /**

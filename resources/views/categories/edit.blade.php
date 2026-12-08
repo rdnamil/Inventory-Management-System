@@ -14,8 +14,7 @@
 <div class="row">
 <div class="col-md-12">
 <label for="category">Category</label>
-<input type="text" class="form-control" name="category" title="category"
-value="{{ old('category', $category->category) }}" />
+<input type="text" class="form-control" name="category" title="category" value="{{ old('category', $category->category) }}" />
 @error('category')
 <p class="text-danger small fst-italic mt-1">{{$message}}</p>
 @enderror
