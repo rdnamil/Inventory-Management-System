@@ -13,7 +13,9 @@ class ItemController extends Controller
      */
     public function index()
     {
-        //
+        $items = Item::orderBy('title')->get();
+
+        return view('items.index', compact('items'));
     }
 
     /**
@@ -54,7 +56,7 @@ class ItemController extends Controller
         Session::flash('success', 'A new item has been created');
 
         return redirect()
-            ->route('items.create')
+            ->route('items.index')
             ->with('success', 'A new item has been created');
     }
 
@@ -87,6 +89,10 @@ class ItemController extends Controller
      */
     public function destroy(Item $item)
     {
-        //
+        $item->delete();
+
+        return redirect()
+            ->route('items.index')
+            ->with('success', 'Product deleted');
     }
 }
