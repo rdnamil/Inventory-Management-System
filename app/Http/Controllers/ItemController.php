@@ -49,7 +49,7 @@ class ItemController extends Controller
         $item->price = $request->price;
         $item->quantity = $request->quantity;
         $item->sku = $request->sku;
-        $item->picture = $request->picture;
+        $item->picture = $picture_path;
         $item->save();
 
         Session::flash('success', 'A new item has been created');
