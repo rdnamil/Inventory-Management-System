@@ -7,7 +7,7 @@
             <div class="card">
                 <div class="card-header">Create an Item</div>
                 <div class="card-body">
-                    <form method="POST" action="{{ route('items.store') }}">
+                    <form method="POST" action="{{ route('items.store') }}" enctype="multipart/form-data">
 
                         @csrf
                         <div class="row">

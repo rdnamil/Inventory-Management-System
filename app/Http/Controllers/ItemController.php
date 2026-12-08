@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Session;
 
 class ItemController extends Controller
@@ -30,7 +31,7 @@ class ItemController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'min:1'],
+            'category_id' => ['required', 'exists:categories,id'],
             'title' => ['required', 'max:50'],
             'description' => ['required'],
             'price' => ['required', 'numeric', 'min:0'],
@@ -38,6 +39,8 @@ class ItemController extends Controller
             'sku' => ['required', 'max:12', 'unique:items,sku'],
             'picture' => ['required'],
         ]);
+
+        $picture_path = $request->file('picture')->store('images', 'public');
 
         $item = new \App\Models\Item;
         $item->category_id = $request->category_id;
