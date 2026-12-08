@@ -66,7 +66,13 @@ name="quantity" title="quantity" value="{{ old('quantity', $item->quantity) }}" 
 
 <div class="col-md-12">
 <label for="picture">Picture</label>
-<input type="file" class="form-control" name="picture" title="picture" value="{{ old('picture', $item->picture) }}" >
+@if($item->picture)
+<div class="mb-2">
+<img src="{{ asset('storage/'.$item->thumbnailPath()) }}" alt="{{ $item->title }}" width="100" height="100" class="img-thumbnail">
+</div>
+@endif
+<input type="file" class="form-control" name="picture" title="picture" accept="image/*" >
+<div class="form-text">Optional. Leave empty to keep the current picture.</div>
 @error('picture')
 <p class="text-danger small fst-italic mt-1">{{$message}}</p>
 @enderror

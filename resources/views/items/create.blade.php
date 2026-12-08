@@ -65,7 +65,7 @@
 
                             <div class="col-md-12">
                                 <label for="picture">Picture</label>
-                                <input type="file" class="form-control" name="picture" title="picture" value="{{ old('picture', null) }}" >
+                                <input type="file" class="form-control" name="picture" title="picture" accept="image/*" >
                                 @error('picture')
                                 <p class="text-danger small fst-italic mt-1">{{$message}}</p>
                                 @enderror

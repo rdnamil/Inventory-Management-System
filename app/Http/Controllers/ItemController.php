@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Services\ItemImageService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Session;
 
 class ItemController extends Controller
 {
+    public function __construct(private ItemImageService $images)
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -39,20 +44,27 @@ class ItemController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
             'quantity' => ['required', 'integer', 'min:0'],
             'sku' => ['required', 'max:12', 'unique:items,sku'],
-            'picture' => ['required'],
+            'picture' => ['required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
         ]);
 
-        $picture_path = $request->file('picture')->store('images', 'public');
+        // Saves the original (name + timestamp) plus tn_ (100x100) and lrg_ (300x300)
+        $picture_path = $this->images->store($request->file('picture'));
 
-        $item = new \App\Models\Item;
-        $item->category_id = $request->category_id;
-        $item->title = $request->title;
-        $item->description = $request->description;
-        $item->price = $request->price;
-        $item->quantity = $request->quantity;
-        $item->sku = $request->sku;
-        $item->picture = $picture_path;
-        $item->save();
+        try {
+            $item = new \App\Models\Item;
+            $item->category_id = $request->category_id;
+            $item->title = $request->title;
+            $item->description = $request->description;
+            $item->price = $request->price;
+            $item->quantity = $request->quantity;
+            $item->sku = $request->sku;
+            $item->picture = $picture_path;
+            $item->save();
+        } catch (\Throwable $e) {
+            $this->images->delete($picture_path);
+
+            throw $e;
+        }
 
         Session::flash('success', 'A new item has been created');
 
@@ -90,12 +102,40 @@ class ItemController extends Controller
             'quantity' => ['required', 'integer', 'min:0'],
             'sku' => ['required', 'max:12',
                 Rule::unique('items', 'sku')->ignore($item->id)],
-            'picture' => ['nullable'],
+            'picture' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
         ]);
 
-        // $picture_path = $request->file('picture')->store('images', 'public');
+        $oldPicture = $item->picture;
+        $newPicture = null;
 
-        $item->update($validated);
+        // Replacing the picture is optional
+        if ($request->hasFile('picture')) {
+            $newPicture = $this->images->store($request->file('picture'));
+        }
+
+        try {
+            $item->category_id = $validated['category_id'];
+            $item->title = $validated['title'];
+            $item->description = $validated['description'];
+            $item->price = $validated['price'];
+            $item->quantity = $validated['quantity'];
+            $item->sku = $validated['sku'];
+
+            if ($newPicture) {
+                $item->picture = $newPicture;
+            }
+
+            $item->save();
+        } catch (\Throwable $e) {
+            $this->images->delete($newPicture);
+
+            throw $e;
+        }
+
+        // New images are saved; remove the original 3 files
+        if ($newPicture) {
+            $this->images->delete($oldPicture);
+        }
 
         return redirect()
             ->route('items.index')
@@ -107,6 +147,8 @@ class ItemController extends Controller
      */
     public function destroy(Item $item)
     {
+        // The Item model deletes the 3 image files only when the record is
+        // permanently removed (not on a soft delete).
         $item->delete();
 
         return redirect()
