@@ -7,9 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 
-#[Fillable(['catagory'])]
-class Catagory extends Model
+#[Fillable(['category'])]
+class Category extends Model
 {
-    /** @use HasFactory<\Database\Factories\CatagoryFactory> */
+    /** @use HasFactory<\Database\Factories\CategoryFactory> */
     use HasFactory, SoftDeletes;
 }

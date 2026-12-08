@@ -5,28 +5,28 @@
 <div class="row justify-content-center">
 <div class="col-md-8">
 <div class="card">
-<div class="card-header">Edit Catagory</div>
+<div class="card-header">Edit Category</div>
 <div class="card-body">
-<form method="POST" action="{{ route('catagories.update', $catagory) }}">
+<form method="POST" action="{{ route('categories.update', $category) }}">
 @csrf
 @method('PUT')
 
 <div class="row">
 <div class="col-md-12">
-<label for="catagory">Catagory</label>
-<input type="text" class="form-control" name="catagory" title="catagory"
-value="{{ old('catagory', $catagory->catagory) }}" />
-@error('catagory')
+<label for="category">Category</label>
+<input type="text" class="form-control" name="category" title="category"
+value="{{ old('category', $category->category) }}" />
+@error('category')
 <p class="text-danger small fst-italic mt-1">{{$message}}</p>
 @enderror
 </div>
 </div>
 <div class="row">
 <div class="col-md-6">
-<a href="{{ route('catagories.index') }}" class="btn btn-lg btn-danger w-100" style="margin-top:20px">Cancel</a>
+<a href="{{ route('categories.index') }}" class="btn btn-lg btn-danger w-100" style="margin-top:20px">Cancel</a>
 </div>
 <div class="col-md-6">
-<input type="submit" value="Save Catagory"
+<input type="submit" value="Save Category"
 class="btn btn-lg btn-success w-100" style="margin-top:20px" />
 </div>
 </div>

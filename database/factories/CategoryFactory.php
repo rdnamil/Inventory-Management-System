@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\Catagory;
+use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Catagory>
+ * @extends Factory<Category>
  */
-class CatagoryFactory extends Factory
+class CategoryFactory extends Factory
 {
     /**
      * Define the model's default state.
